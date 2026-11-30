@@ -14,6 +14,9 @@ data, and where every file it reads or writes is allowed to live.
 
 Logs and clifpy output go to `output_directory` (default `../clif_workspace/<repo>/logs`).
 
+Keep every workspace folder (logs, intermediate, results) on an encrypted disk. Any server
+or machine will do, as long as the disk is encrypted.
+
 ## The four standards
 
 1. **Core tables stay on the server.** Scripts read them from `data_directory`. No copies,
@@ -22,15 +25,16 @@ Logs and clifpy output go to `output_directory` (default `../clif_workspace/<rep
    folders next to the repo and refuses any output path inside the repo or inside
    `data_directory`.
 3. **Intermediates carry no PHI unless there is a written reason.** Do date arithmetic in
-   memory and write offsets (hours or days from admission or another index time), not
-   dates. Drop geography (zip codes, census tract or block, county, state and FIPS codes)
+   memory and write offsets, not dates. Offsets count from admission by default; a project
+   may choose another index time (ICU start, intubation) and says so in its README. Drop geography (zip codes, census tract or block, county, state and FIPS codes)
    and direct identifiers. Top-code ages at 90. `write_intermediate()` refuses a table
    with date, time, geography or identifier columns; if one is truly needed, pass it in
    `allow` and record the reason in the README.
 4. **Final files go to the results folder.** `write_result()` writes there. Only
    `release_result()` copies a file into `output/final_no_phi/`, and only after it passes
-   the small-cell check (`min_cell_size`, default 10). A person reviews every released
-   file before it is committed.
+   the small-cell check (`min_cell_size`, n ≥ 10, the consortium template's rule). A person
+   reviews every released file before it is committed. Keeping `results_directory` outside
+   the repo means unreviewed results can never be synced to GitHub by accident.
 
 ## Set up a new study
 
@@ -53,7 +57,7 @@ Logs and clifpy output go to `output_directory` (default `../clif_workspace/<rep
 2. Create `config/config.json` from the template: set `site_name`, `clif_version`,
    `timezone` (the site's own zone), `data_directory` (the local CLIF folder) and
    `data_release`. Leave the output folders empty or point them at a project workspace
-   that is outside the repo and outside the data folder.
+   that is on an encrypted disk, outside the repo and outside the data folder.
 3. Add the data and workspace folders to `~/.clif/phi-paths` so the clif-icu PHI guard
    blocks agent reads there.
 4. Run with no agent present. Each run writes `run_manifest.json` (git commit, data
@@ -76,6 +80,7 @@ Logs and clifpy output go to `output_directory` (default `../clif_workspace/<rep
 
 ### Local run
 - [ ] `config/config.json` filled in (site, timezone, data path, data release), not committed
+- [ ] Workspace folders on an encrypted disk
 - [ ] Data and workspace folders listed in `~/.clif/phi-paths`
 - [ ] Run done with no agent present; `run_manifest.json` written
 
@@ -91,5 +96,7 @@ Keep these as pointers, not copies. CLIF tables carry the metadata (for example 
 radiology and clinical notes tables), and a site resolver maps each pointer to the file on
 whichever server holds it. In the cloud, the resolver points at small synthetic or public
 samples; locally it points at the site's servers. Analysis code calls the resolver and never
-hard-codes a server path. Derived features (for example a waveform summary per hour) are
+hard-codes a server path. Radiology report text is part of the CLIF specification, so it
+sits in the `radiology` table itself and gets the same handling as note text: it never
+leaves the server. Derived features (for example a waveform summary per hour) are
 intermediates and follow the same four standards.
