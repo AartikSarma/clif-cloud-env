@@ -80,6 +80,7 @@ the consortium's), then run `pre-commit install`. `SOP.md` has the rest.
 | `allowed-hosts.txt` | Hosts the environment must allow (R, CRAN, Posit, Bioconductor). |
 | `environment-CLAUDE.md` | A readable copy of the defaults that `setup.sh` writes to `~/.claude/CLAUDE.md`. Keep it in sync with `setup.sh`. (Named so Claude Code doesn't load it as instructions for working on this repo.) |
 | `project-template/` | The portable `CLAUDE.md`, plugin settings, SOP, config template, path helpers and commit checks for study repos. |
+| `clifkit/` | A one-command runner (`uv run run.py`) for Python and R steps that follows the SOP's data zones and runs the release check. Tested on Windows, macOS and Linux in CI. |
 
 ## Pinned versions
 

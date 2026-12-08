@@ -2,7 +2,14 @@ name: clifkit tests
 
 on:
   push:
-    branches: [clifkit]
+    branches: [main]
+    paths:
+      - "clifkit/**"
+      - ".github/workflows/clifkit-tests.yml"
+  pull_request:
+    paths:
+      - "clifkit/**"
+      - ".github/workflows/clifkit-tests.yml"
   workflow_dispatch:
 
 jobs:
@@ -19,4 +26,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv run --group dev pytest -v
+      - run: uv run --locked --group dev pytest -v
