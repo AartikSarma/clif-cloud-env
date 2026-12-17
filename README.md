@@ -58,6 +58,15 @@ root of a study repository:
 - `CLAUDE.md`: the uv/uvr, CLIF 2.1/3.0 and cross-platform rules, without the cloud-only paths.
 - `.claude/settings.json`: turns on the `clif-icu` plugin for anyone who opens the repo in
   Claude Code, on a laptop or in the cloud.
+- `.claude/agents/`: four review agents for study work:
+  - `scientific-accuracy-reviewer`: statistics and study design in CLIF analysis code
+    (time zero, look-ahead, competing risks, version mapping, multi-site pooling).
+  - `scientific-readability-reviewer`: whether a referee or another site's analyst can
+    follow what the code does and why.
+  - `citation-verifier`: checks every citation in a LaTeX, Quarto or R Markdown document
+    against its `.bib` file and PubMed, and whether each reference supports its claim.
+  - `biomedical-grant-reviewer`: reviews grant sections for clarity, rigor, feasibility and
+    impact, with checks specific to multi-site CLIF proposals.
 - `SOP.md`: the local project standard operating procedure. Data zones, the four data
   standards, setup steps and a checklist for moving from synthetic to local data.
 - `config/config_template.json`: the consortium config with three extra keys,

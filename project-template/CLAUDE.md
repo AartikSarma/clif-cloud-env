@@ -49,3 +49,10 @@
 - Don't call `release_result()` or add files to `output/final_no_phi/`; release is a
   human step after review.
 - Call `write_manifest()` at the end of every analysis entry point.
+
+## Review agents (.claude/agents/)
+- After writing or changing analysis code, offer `scientific-accuracy-reviewer`; before code
+  goes to other sites or with a manuscript, also offer `scientific-readability-reviewer`.
+- Use `citation-verifier` for manuscripts and abstracts with a .bib file, and
+  `biomedical-grant-reviewer` for grant sections.
+- Reviewers read code, synthetic data and released aggregates only, never real row-level data.
