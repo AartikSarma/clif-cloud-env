@@ -1,0 +1,19 @@
+/.uvr/library/
+/.uvr/activate*
+.venv/
+__pycache__/
+
+# The site config holds local paths; only config/config_template.json is committed.
+config/config.json
+
+# Data never lives in the repo. Intermediates and results go to ../clif_workspace/
+# (outside the repo); only reviewed aggregates are released to output/final_no_phi/.
+*.parquet
+*.feather
+*.arrow
+*.fst
+*.rds
+*.rda
+*.pkl
+*.csv
+!output/final_no_phi/*.csv
