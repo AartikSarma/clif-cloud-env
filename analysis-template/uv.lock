@@ -25,15 +25,15 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "clifkit", git = "https://github.com/AartikSarma/clif-cloud-env?subdirectory=clifkit&branch=clifkit" },
+    { name = "clifkit", git = "https://github.com/AartikSarma/clif-cloud-env?subdirectory=clifkit&branch=main" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pyarrow", specifier = ">=15" },
 ]
 
 [[package]]
 name = "clifkit"
-version = "0.1.0"
-source = { git = "https://github.com/AartikSarma/clif-cloud-env?subdirectory=clifkit&branch=clifkit#d385eeda796ee2b263c0d24b429cc52cba2fefb4" }
+version = "0.2.0"
+source = { git = "https://github.com/AartikSarma/clif-cloud-env?subdirectory=clifkit&branch=main#06058edab664988880ef40bdf08e484e7c3dd083" }
 
 [[package]]
 name = "numpy"
