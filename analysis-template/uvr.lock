@@ -13,11 +13,11 @@ checksum = "md5:f01b1787f12797c29194d63c9afd5d70"
 
 [[package]]
 name = "arrow"
-version = "26.0.1"
+version = "26.0.1-4.1"
 source = "cran"
-raw_version = "26.0.1"
-url = "https://cran.r-project.org/src/contrib/arrow_26.0.1.tar.gz"
-checksum = "md5:5e2300ab556c3e1ee9cedc3660a5c8c4"
+raw_version = "26.0.1.1"
+url = "https://cran.r-project.org/src/contrib/arrow_26.0.1.1.tar.gz"
+checksum = "md5:2742553165b2d561699fabde63d01845"
 requires = [
     "assertthat",
     "bit64",
@@ -56,6 +56,18 @@ checksum = "md5:8c4fb59f92ce6b09ecdc8e0f7a186504"
 requires = ["bit"]
 
 [[package]]
+name = "carrier"
+version = "0.4.0"
+source = "cran"
+raw_version = "0.4.0"
+url = "https://cran.r-project.org/src/contrib/carrier_0.4.0.tar.gz"
+checksum = "md5:38bb86eb07cdddf511ace86ce2cffa0e"
+requires = [
+    "lobstr",
+    "rlang",
+]
+
+[[package]]
 name = "cli"
 version = "3.6.6"
 source = "cran"
@@ -70,6 +82,14 @@ source = "cran"
 raw_version = "0.5.5"
 url = "https://cran.r-project.org/src/contrib/cpp11_0.5.5.tar.gz"
 checksum = "md5:7c4c3f58ffa7adec25b85d0d99c0d7ed"
+
+[[package]]
+name = "crayon"
+version = "1.5.3"
+source = "cran"
+raw_version = "1.5.3"
+url = "https://cran.r-project.org/src/contrib/crayon_1.5.3.tar.gz"
+checksum = "md5:bb290c70d23b2200006187ac7839116f"
 
 [[package]]
 name = "dplyr"
@@ -121,12 +141,43 @@ requires = [
 ]
 
 [[package]]
+name = "lobstr"
+version = "1.2.2"
+source = "cran"
+raw_version = "1.2.2"
+url = "https://cran.r-project.org/src/contrib/lobstr_1.2.2.tar.gz"
+checksum = "md5:571ea0c261b5d28cd033e1dd43d44b00"
+requires = [
+    "crayon",
+    "prettyunits",
+    "rlang",
+    "cpp11",
+]
+
+[[package]]
 name = "magrittr"
 version = "2.0.5"
 source = "cran"
 raw_version = "2.0.5"
 url = "https://cran.r-project.org/src/contrib/magrittr_2.0.5.tar.gz"
 checksum = "md5:4ee23a88bc1589527696d777d7e68dfc"
+
+[[package]]
+name = "mirai"
+version = "2.7.4"
+source = "cran"
+raw_version = "2.7.4"
+url = "https://cran.r-project.org/src/contrib/mirai_2.7.4.tar.gz"
+checksum = "md5:7efa488305a15f66b3949169e293d77e"
+requires = ["nanonext"]
+
+[[package]]
+name = "nanonext"
+version = "1.10.4"
+source = "cran"
+raw_version = "1.10.4"
+url = "https://cran.r-project.org/src/contrib/nanonext_1.10.4.tar.gz"
+checksum = "md5:081a8532027684b30693037a9d641abe"
 
 [[package]]
 name = "pillar"
@@ -153,16 +204,26 @@ url = "https://cran.r-project.org/src/contrib/pkgconfig_2.0.3.tar.gz"
 checksum = "md5:7b9ca1d45d941238381cb55d13ff4d68"
 
 [[package]]
-name = "purrr"
-version = "1.2.2"
+name = "prettyunits"
+version = "1.2.0"
 source = "cran"
-raw_version = "1.2.2"
-url = "https://cran.r-project.org/src/contrib/purrr_1.2.2.tar.gz"
-checksum = "md5:1b554060b57fdfe3ba6544c557b0f8d8"
+raw_version = "1.2.0"
+url = "https://cran.r-project.org/src/contrib/prettyunits_1.2.0.tar.gz"
+checksum = "md5:2e2db8105f214b80d3d4254b8aabb255"
+
+[[package]]
+name = "purrr"
+version = "1.3.0"
+source = "cran"
+raw_version = "1.3.0"
+url = "https://cran.r-project.org/src/contrib/purrr_1.3.0.tar.gz"
+checksum = "md5:63db5acfeef509f3482fe0cd3a1581fc"
 requires = [
+    "carrier",
     "cli",
     "lifecycle",
     "magrittr",
+    "mirai",
     "rlang",
     "vctrs",
     "cli",
@@ -219,11 +280,11 @@ checksum = "md5:12037c186ddded4d9b289762b69fc435"
 
 [[package]]
 name = "vctrs"
-version = "0.7.3"
+version = "0.7.4"
 source = "cran"
-raw_version = "0.7.3"
-url = "https://cran.r-project.org/src/contrib/vctrs_0.7.3.tar.gz"
-checksum = "md5:d99218820f353c359ff59fd46b52ddb3"
+raw_version = "0.7.4"
+url = "https://cran.r-project.org/src/contrib/vctrs_0.7.4.tar.gz"
+checksum = "md5:46ffa8ef2a43509fb2dc8ec980384894"
 requires = [
     "cli",
     "glue",

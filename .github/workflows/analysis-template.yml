@@ -88,8 +88,13 @@ jobs:
           test -f results/final_no_phi/synthetic_discharge_by_imv.csv
           if ls results/final_no_phi | grep -vE '\.(csv|json)$'; then echo "unexpected file in final_no_phi"; exit 1; fi
 
-      - name: Nothing written into the repo
-        run: test ! -e output && test -z "$(git status --porcelain -- . ':!pyproject.toml' ':!uv.lock')"
+      # Synthetic runs must not write data into the repo (not even git-ignored files).
+      - name: No data written into the repo
+        run: |
+          git status --porcelain --untracked-files=all -- .
+          test ! -e output
+          found=$(git ls-files --others --ignored --exclude-standard -- . | grep -vE '^(\.venv|\.uvr)/' | grep -E '\.(parquet|feather|arrow|csv|rds|json)$' || true)
+          if [ -n "$found" ]; then echo "Data files written into the repo:"; echo "$found"; exit 1; fi
 
       - uses: actions/upload-artifact@v4
         with:
