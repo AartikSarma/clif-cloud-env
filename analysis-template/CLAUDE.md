@@ -10,6 +10,15 @@
   environment; set them yourself elsewhere). Never hard-code the paths.
 - Test every script against both datasets. clifpy reads either: from_file(..., clif_version="3.0" or "2.1").
 
+## Data zones (SOP.md in clif-cloud-env's project-template)
+- Read core tables in place with ctx.table_path(); never copy them.
+- Row-level files go through ctx.write_intermediate() / clifkit_write_intermediate():
+  offsets from admission instead of dates, ages top-coded at 90, no geography. Every
+  `allow` needs a reason in the README.
+- Results go through ctx.write_result(); only `release=True` tables reach
+  output/final_no_phi/, and only if every count is 0 or >= min_cell_size (n >= 10).
+- Never write into the repo except through the release check. config/config.json stays local.
+
 ## CLIF version tolerance (default for all scripts)
 - Unless the user or project declares otherwise, the declared target is BOTH
   CLIF 2.1 and 3.0. Treat this as the version answer the clif-icu skill asks for.

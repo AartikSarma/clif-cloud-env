@@ -1,12 +1,21 @@
 name: analysis-template on synthetic CLIF
 
 # Runs the template's single command (`uv run run.py --synthetic <version>`) on
-# Windows, macOS and Linux for both CLIF versions, then checks every run released
-# the same shareable tables.
+# Windows, macOS and Linux for both CLIF versions, against the clifkit in the same
+# commit, then checks every run released the same tables.
 
 on:
   push:
-    branches: [analysis-template]
+    branches: [main]
+    paths:
+      - "analysis-template/**"
+      - "clifkit/**"
+      - ".github/workflows/analysis-template.yml"
+  pull_request:
+    paths:
+      - "analysis-template/**"
+      - "clifkit/**"
+      - ".github/workflows/analysis-template.yml"
   workflow_dispatch:
 
 env:
@@ -57,28 +66,35 @@ jobs:
           curl -fsSL "$SYNTH_RELEASE/$f" | tar -xz
           ls | head -3
 
+      # Test the template against the clifkit in this commit, not the copy on main.
+      - name: Use this commit's clifkit
+        run: uv add --editable ../clifkit
+
       - name: Run the analysis (one command)
         env:
           CLIF_SYNTH_DATA_V3_0: ${{ runner.temp }}/synth
           CLIF_SYNTH_DATA_V2_1: ${{ runner.temp }}/synth
-          CLIF_OUTPUT_ROOT: ${{ runner.temp }}/CLIF_output
         run: uv run run.py --synthetic ${{ matrix.clif }}
 
+      # Synthetic runs write to <repo parent>/clif_workspace/<repo>__synthetic_v<version>/.
       - name: Check outputs
-        working-directory: ${{ runner.temp }}/CLIF_output/clif-example-imv__synthetic_v${{ matrix.clif }}
+        working-directory: ${{ github.workspace }}/clif_workspace/analysis-template__synthetic_v${{ matrix.clif }}
         run: |
           ls -R .
-          test -f upload_no_phi/manifest.json
-          test -f upload_no_phi/imv_by_age_group.csv
-          test -f upload_no_phi/discharge_by_imv.csv
-          test -f local_only_phi/cohort.parquet
-          grep -q '<10' upload_no_phi/discharge_by_imv.csv
-          if ls upload_no_phi | grep -vE '\.(csv|json)$'; then echo "unexpected file in upload_no_phi"; exit 1; fi
+          test -f intermediate/cohort.parquet
+          test -f results/run_manifest.json
+          test -f results/final_no_phi/release_manifest.json
+          test -f results/final_no_phi/synthetic_imv_by_age_group.csv
+          test -f results/final_no_phi/synthetic_discharge_by_imv.csv
+          if ls results/final_no_phi | grep -vE '\.(csv|json)$'; then echo "unexpected file in final_no_phi"; exit 1; fi
+
+      - name: Nothing written into the repo
+        run: test ! -e output && test -z "$(git status --porcelain -- . ':!pyproject.toml' ':!uv.lock')"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: upload_no_phi-${{ matrix.os }}-clif${{ matrix.clif }}
-          path: ${{ runner.temp }}/CLIF_output/clif-example-imv__synthetic_v${{ matrix.clif }}/upload_no_phi
+          name: final_no_phi-${{ matrix.os }}-clif${{ matrix.clif }}
+          path: ${{ github.workspace }}/clif_workspace/analysis-template__synthetic_v${{ matrix.clif }}/results/final_no_phi
 
   same-results:
     name: identical tables across OS and CLIF version
@@ -89,9 +105,9 @@ jobs:
         with:
           path: results
       - run: |
-          ref=results/upload_no_phi-ubuntu-latest-clif3.0
+          ref=results/final_no_phi-ubuntu-latest-clif3.0
           for d in results/*/; do
-            for f in imv_by_age_group.csv discharge_by_imv.csv; do
+            for f in synthetic_imv_by_age_group.csv synthetic_discharge_by_imv.csv; do
               diff --strip-trailing-cr "$ref/$f" "$d/$f" && echo "same: $d$f"
             done
           done

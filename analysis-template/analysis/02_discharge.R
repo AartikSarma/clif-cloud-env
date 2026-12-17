@@ -1,5 +1,5 @@
 # Step 2 (R): discharge category by IMV status, on the CLIF 3.0 vocabulary.
-# Reads the row-level cohort from step 1 (local_only_phi) and stages an aggregate table.
+# Reads the row-level cohort from step 1 (an intermediate) and releases an aggregate table.
 
 source(file.path("R", "clifkit.R"))
 suppressPackageStartupMessages(library(dplyr))
@@ -26,7 +26,7 @@ discharge_2_1_to_3_0 <- c(
   "Jail" = "jail"
 )
 
-cohort <- arrow::read_parquet(clifkit_local_path(ctx, "cohort.parquet"))
+cohort <- arrow::read_parquet(clifkit_intermediate_path(ctx, "cohort.parquet"))
 source_value <- trimws(as.character(cohort$discharge_category))
 cohort$discharge_category_3_0 <- if (ctx$clif_version == "2.1") {
   unname(discharge_2_1_to_3_0[source_value])
@@ -41,10 +41,23 @@ if (any(unmapped)) {
   cohort$discharge_category_3_0[unmapped] <- "unmapped"
 }
 
-table <- cohort |>
+counts <- cohort |>
   mutate(imv = if_else(imv, "imv", "no_imv")) |>
-  count(imv, discharge_category = discharge_category_3_0, name = "n") |>
+  count(imv, discharge_category = discharge_category_3_0, name = "n")
+
+# The release check blocks any count from 1 to min_cell_size - 1. Fold categories with a
+# small count in either IMV group into "other" so the table can be released.
+rare <- counts |>
+  group_by(discharge_category) |>
+  filter(any(n > 0 & n < ctx$min_cell_size)) |>
+  pull(discharge_category) |>
+  unique()
+if (length(rare) > 0) message("Folded into 'other' (n < ", ctx$min_cell_size, "): ", paste(rare, collapse = ", "))
+
+table <- counts |>
+  mutate(discharge_category = if_else(discharge_category %in% rare, "other", discharge_category)) |>
+  count(imv, discharge_category, wt = n, name = "n") |>
   arrange(imv, desc(n))
 
-clifkit_save_shareable(ctx, table, "discharge_by_imv")
+clifkit_write_result(ctx, table, "discharge_by_imv", release = TRUE)
 cat(nrow(table), "rows in discharge_by_imv\n")
